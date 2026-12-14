@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bodega Panadería</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--mu:#6e6e73;--ac:#c2410c;--ln:#e5e5ea;--ok:#15803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--mu:#98989d;--ac:#fb923c;--ln:#2c2c2e;--ok:#4ade80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+header{flex:none;background:var(--bg);padding:10px 14px 6px}
+.dt{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dt b{font-size:18px;text-transform:capitalize}
+.dt button{width:40px;height:40px;border-radius:20px;border:0;background:var(--card);color:var(--ac);font-size:20px}
+.seg{display:flex;background:var(--ln);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:8px;font-size:15px;color:var(--tx)}
+.seg .on{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0003}
+.row2{display:flex;gap:8px;margin-top:8px}
+input[type=search],input.t{flex:1;border:0;background:var(--card);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:16px;min-width:0}
+.chips{display:flex;gap:6px}.chips button{border:0;border-radius:18px;padding:8px 11px;background:var(--card);color:var(--tx);font-size:14px}
+.chips .on{background:var(--ac);color:#fff}
+.list{margin:6px 14px;background:var(--card);border-radius:12px;overflow:hidden}
+.it{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ln);gap:8px}
+.it:last-child{border:0}
+.nm{flex:1;min-width:0}.nm small{color:var(--mu);display:block;font-size:12px}
+.nm.has{font-weight:600}
+.q{width:64px;text-align:center;font-size:20px;font-weight:600;border:0;background:none;color:var(--tx)}
+.q.z{color:var(--mu);font-weight:400}
+.b{width:44px;height:44px;border-radius:22px;border:0;font-size:24px;background:var(--ln);color:var(--tx)}
+.b.p{background:var(--ac);color:#fff}
+.add{margin:10px 14px;display:flex;gap:8px}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:#fff;font-size:16px;font-weight:600}
+.btn.s{background:var(--card);color:var(--ac)}
+nav{flex:none;background:var(--card);border-top:1px solid var(--ln);display:flex;padding:6px 0}
+nav button{flex:1;border:0;background:none;color:var(--mu);font-size:12px;padding:4px}
+nav button span{display:block;font-size:22px}nav .on{color:var(--ac);font-weight:600}
+table{width:100%;border-collapse:collapse}th{font-size:12px;color:var(--mu);text-align:center;padding:8px 4px;font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:12px}
+td{padding:5px 3px;border-top:1px solid var(--ln);text-align:center;font-size:15px}
+td input{width:100%;max-width:70px;text-align:center;border:1px solid var(--ln);border-radius:8px;padding:8px 2px;font-size:16px;background:var(--bg);color:var(--tx)}
+.c{font-weight:700;color:var(--ok)}.neg{color:#dc2626}
+.hint{color:var(--mu);font-size:13px;margin:6px 16px}
+h3{margin:14px 16px 4px;font-size:15px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.sc{overflow-x:auto}
+textarea{width:calc(100% - 28px);margin:8px 14px;height:140px;border-radius:10px;border:0;padding:10px;background:var(--card);color:var(--tx);font-size:14px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script></head><body>
+<header><div class="dt"><button data-a="pd">‹</button><b id="dl"></b><button data-a="nd">›</button></div>
+<div class="seg" id="sg"></div><div id="hx"></div></header>
+<main id="m"></main>
+<nav><button data-t="bajar"><span>⬇️</span>Bajar</button><button data-t="sobr"><span>⚖️</span>Sobrante</button><button data-t="res"><span>📋</span>Resumen</button></nav>
+<script>
+const SEC=["Biscochero","Francés","Mostrador"];
+const mk=(s,l)=>l.split("|").map(x=>{const [n,u]=x.split(":");return{id:s[0]+n,sec:s,name:n,unit:u||"kg"}});
+const DEF=[...mk("Biscochero","Harina|Maizena|Leche Nido|Huevo:pzas|Mantequilla Gloria|Margarina Dorela|Margarina azul|Margarina roja|Premezcla chocolate|Cake vainilla|Grasa vegetal|Aceite:lt|Azúcar estándar|Azúcar refinada|Azúcar glass|Levadura Florida|Crema pura:lt|Crema montada:lt|Granillo oscuro|Granillo claro|Granillo 2 blanco|Nuez granillo|Cobertura Turín:cubeta|Mangas de cajeta:pzas|Alpezzi blanco|H-125|Mermelada de fresa|Mermelada de piña|Higo|Fécula de maíz|Jarabe tres leches:lt|Manteca de cerdo|Uva|Capasillo rojo|Chispas chocolate|Chispas blanco|Duraznos|Fresas|Pasas|Cocoa en polvo|Queso crema|Avena|Ajonjolí claro|Sal|Canela en polvo|Polvo Yolow|Requesón|Cereza roja|Crema de cacahuate|Almendra entera|Arándano|Bicarbonato|Gragea blanca|Gragea surtida|Granola|Lechera|Piloncillo|Rompope:lt|Salvado|Malta|Crema Top Nata:lt|Fibras:pzas|Cajeta"),
+...mk("Francés","Harina|Azúcar|Sal|Mejorante|Grasa|Dorela|Ajonjolí|Salvado|Gloria|Aceite:lt"),
+...mk("Mostrador","Novedad:pzas|Polipapel:pzas|Bolsa transparente:paq|Crema:lt|Bolsita de jabón:pzas|Rollo para el baño:pzas")];
+const K="bodega_v1";
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.items)S={items:DEF,days:{}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+let U={d:iso(new Date()),sec:"Biscochero",tab:"bajar",step:1,q:"",adding:false};
+const R=(d,s,id)=>((S.days[d]||{})[s]||{})[id]||{};
+const setF=(id,f,v)=>{const D=S.days[U.d]=S.days[U.d]||{};const X=D[U.sec]=D[U.sec]||{};const r=X[id]=X[id]||{};if(v===null||v===""||isNaN(v))delete r[f];else r[f]=Math.round(v*100)/100;save()};
+const f=n=>Math.round(n*100)/100;
+const shift=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return iso(x)};
+const prevDev=(s,id)=>{for(let i=1;i<=7;i++){const r=R(shift(U.d,-i),s,id);if(r.d!==undefined)return r.d}return 0};
+const ini=(s,id)=>{const r=R(U.d,s,id);return r.i!==undefined?r.i:prevDev(s,id)};
+const cons=(s,id)=>{const r=R(U.d,s,id);return f(ini(s,id)+(r.r||0)-(r.d||0))};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function head(){
+ document.getElementById("dl").textContent=(U.d===iso(new Date())?"Hoy · ":"")+new Date(U.d+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"short"});
+ document.getElementById("sg").innerHTML=SEC.map(s=>`<button data-s="${s}" class="${s===U.sec?"on":""}">${s}</button>`).join("");
+ document.getElementById("hx").innerHTML=U.tab==="res"?"":`<div class="row2"><input type="search" id="qs" placeholder="Buscar producto…" value="${esc(U.q)}">`+(U.tab==="bajar"?`<div class="chips">${[.5,1,5,10].map(n=>`<button data-p="${n}" class="${U.step===n?"on":""}">${n}</button>`).join("")}</div>`:"")+`</div>`;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===U.tab));
+}
+const vis=()=>S.items.filter(i=>i.sec===U.sec&&i.name.toLowerCase().includes(U.q.toLowerCase()));
+function bajar(){
+ const L=vis().map(i=>{const q=R(U.d,U.sec,i.id).r||0;return `<div class="it"><div class="nm ${q?"has":""}">${esc(i.name)}<small>${i.unit}</small></div><button class="b" data-m="${i.id}">−</button><input class="q ${q?"":"z"}" inputmode="decimal" data-qi="${i.id}" value="${q}"><button class="b p" data-pl="${i.id}">+</button></div>`}).join("");
+ const tot=S.items.filter(i=>i.sec===U.sec&&(R(U.d,U.sec,i.id).r||0)>0).length;
+ return `<p class="hint">${tot} productos bajados a ${U.sec} hoy. Toca el número para escribir una cantidad exacta.</p><div class="list">${L||'<div class="it">Sin resultados</div>'}</div>`+
+ (U.adding?`<div class="add"><input class="t" id="nn" placeholder="Nombre del producto"><input class="t" id="nu" placeholder="kg" style="max-width:70px"><button class="btn" data-a="sv">Guardar</button></div>`:`<div class="add"><button class="btn s" data-a="ad">+ Nuevo producto</button></div>`);
+}
+function sobr(){
+ const rows=vis().map(i=>{const r=R(U.d,U.sec,i.id),c=cons(U.sec,i.id);return `<tr><td>${esc(i.name)}<br><small style="color:var(--mu)">${i.unit}</small></td><td><input inputmode="decimal" data-fi="${i.id}" data-f="i" value="${ini(U.sec,i.id)||""}" placeholder="0"></td><td>${r.r||0}</td><td><input inputmode="decimal" data-fi="${i.id}" data-f="d" value="${r.d!==undefined?r.d:""}" placeholder="0"></td><td class="c ${c<0?"neg":""}" id="c${i.id.replace(/\W/g,"_")}">${c}</td></tr>`}).join("");
+ return `<p class="hint">Pesa lo que sobró y captúralo en Devolución. El Inicio se toma del sobrante del día anterior (puedes corregirlo).</p><div class="list sc"><table><tr><th>Producto</th><th>Inicio</th><th>Requis.</th><th>Devol.</th><th>Consumo</th></tr>${rows}</table></div>`;
+}
+function resumen(){
+ let t=`Bodega ${U.d}\n`;
+ const B=SEC.map(s=>{const its=S.items.filter(i=>i.sec===s&&((R(U.d,s,i.id).r||0)>0||(R(U.d,s,i.id).d||0)>0));
+  t+=`\n${s.toUpperCase()}\n`+its.map(i=>{const r=R(U.d,s,i.id);return `${i.name}: bajó ${r.r||0}, sobró ${r.d||0}, consumo ${cons(s,i.id)} ${i.unit}`}).join("\n");
+  return `<h3>${s}</h3><div class="list sc">`+(its.length?`<table><tr><th>Producto</th><th>Bajó</th><th>Sobró</th><th>Consumo</th></tr>${its.map(i=>{const r=R(U.d,s,i.id);return `<tr><td>${esc(i.name)} <small style="color:var(--mu)">${i.unit}</small></td><td>${r.r||0}</td><td>${r.d||0}</td><td class="c">${cons(s,i.id)}</td></tr>`}).join("")}</table>`:`<div class="it" style="color:var(--mu)">Sin movimientos</div>`)+`</div>`}).join("");
+ return B+`<div class="add" style="flex-wrap:wrap"><button class="btn" data-a="p1">📄 PDF: lo que bajé</button><button class="btn" data-a="p2">📄 PDF: sobrante</button><button class="btn s" data-a="cp">Copiar texto</button></div><div id="ms" class="hint"></div><textarea id="ta" readonly style="display:none"></textarea><div id="tx" style="display:none">${esc(t)}</div>`;
+}
+function draw(){head();document.getElementById("m").innerHTML=U.tab==="bajar"?bajar():U.tab==="sobr"?sobr():resumen()}
+const MM=()=>document.getElementById("m");const upd=()=>{const y=MM().scrollTop;draw();MM().scrollTop=y};
+document.addEventListener("click",e=>{
+ const g=k=>e.target.closest(`[data-${k}]`);let x;
+ if(x=g("t")){U.tab=x.dataset.t;U.q="";draw();MM().scrollTop=0}
+ else if(x=g("s")){U.sec=x.dataset.s;U.q="";draw();MM().scrollTop=0}
+ else if(x=g("p")){U.step=+x.dataset.p;head()}
+ else if(x=g("pl")){const id=x.dataset.pl;setF(id,"r",(R(U.d,U.sec,id).r||0)+U.step);upd()}
+ else if(x=g("m")){const id=x.dataset.m;setF(id,"r",Math.max(0,(R(U.d,U.sec,id).r||0)-U.step));upd()}
+ else if(x=g("a")){const a=x.dataset.a;
+  if(a==="pd"){U.d=shift(U.d,-1);draw()}else if(a==="nd"){U.d=shift(U.d,1);draw()}
+  else if(a==="ad"){U.adding=true;draw()}
+  else if(a==="sv"){const n=document.getElementById("nn").value.trim(),u=document.getElementById("nu").value.trim()||"kg";if(n){S.items.push({id:U.sec[0]+n+Date.now(),sec:U.sec,name:n,unit:u});save()}U.adding=false;draw()}
+  else if(a==="p1"){pdf("r")}else if(a==="p2"){pdf("s")}else if(a==="cp"){const t=document.getElementById("tx").textContent;const ta=document.getElementById("ta");ta.value=t;ta.style.display="block";ta.select();try{navigator.clipboard.writeText(t)}catch(_){}}}
+});
+document.addEventListener("input",e=>{
+ const t=e.target;
+ if(t.id==="qs"){U.q=t.value;const p=t.selectionStart;document.getElementById("m").innerHTML=U.tab==="bajar"?bajar():sobr()}
+ else if(t.dataset.fi){const id=t.dataset.fi;setF(id,t.dataset.f,parseFloat(t.value.replace(",",".")));const c=cons(U.sec,id),el=document.getElementById("c"+id.replace(/\W/g,"_"));if(el){el.textContent=c;el.className="c "+(c<0?"neg":"")}}
+});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.qi){setF(t.dataset.qi,"r",Math.max(0,parseFloat(t.value.replace(",","."))||0));upd()}});
+async function pdf(kind){
+ const ms=document.getElementById("ms"),say=t=>{if(ms)ms.textContent=t};
+ if(!window.jspdf){say("No cargó el generador de PDF. Revisa tu conexión.");return}
+ const doc=new window.jspdf.jsPDF({orientation:kind==="s"?"landscape":"portrait",unit:"pt",format:"letter"});
+ const fecha=new Date(U.d+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ doc.setFontSize(16);doc.text((kind==="r"?"Requisición del día":"Sobrante del día")+" · "+fecha,40,40);
+ let y=60,n=0;
+ SEC.forEach(s=>{
+  const rows=[];
+  S.items.filter(i=>i.sec===s).forEach(i=>{const r=R(U.d,s,i.id),c=cons(s,i.id),ic=ini(s,i.id);
+   if(kind==="r"){if((r.r||0)>0)rows.push([i.name,r.r,i.unit])}
+   else if(ic||r.r||r.d)rows.push([i.name+" ("+i.unit+")",ic,r.r||0,r.d||0,c])});
+  if(!rows.length)return;n+=rows.length;
+  if(y>690){doc.addPage();y=40}
+  doc.setFontSize(12);doc.text(s,40,y+10);
+  doc.autoTable({startY:y+16,head:[kind==="r"?["Producto","Cantidad","Unidad"]:["Producto","Inicio","Requisición","Devolución","Consumo"]],body:rows,theme:"grid",styles:{fontSize:10,cellPadding:4},headStyles:{fillColor:[194,65,12]},margin:{left:40,right:40}});
+  y=doc.lastAutoTable.finalY+22});
+ if(!n){say("Aún no hay datos para este día.");return}
+ const fn=(kind==="r"?"requisicion-":"sobrante-")+U.d+".pdf";
+ try{const file=new File([doc.output("blob")],fn,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});say("Listo.");return}catch(e){if(e&&e.name==="AbortError")return}}
+  doc.save(fn);say("Listo.")}catch(e){say("No se pudo guardar el PDF.")}
+}
+document.addEventListener("focusin",e=>{if(e.target.dataset&&e.target.dataset.qi)e.target.select()});
+draw();
+</script></body></html>
